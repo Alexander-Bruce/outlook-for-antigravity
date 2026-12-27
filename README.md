@@ -1,5 +1,9 @@
 # Outlook for Antigravity
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python 3](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)
+![Microsoft Graph](https://img.shields.io/badge/API-Microsoft%20Graph-0078D4.svg)
+
 Zero-dependency Microsoft Graph Outlook plugin for Google Antigravity with a built-in settings UI.
 
 Read, search, draft, and send Outlook emails, manage calendar events, and inspect contacts directly through the official Microsoft Graph REST API. Built entirely on the Python 3 standard library with no MCP server and no Node.js runtime required.
@@ -7,7 +11,7 @@ Read, search, draft, and send Outlook emails, manage calendar events, and inspec
 ## Highlights
 
 - **Direct Microsoft Graph CLI**: Pure Python 3 standard library across Windows, macOS, and Linux.
-- **Built-In Settings UI**: Rounded side-pane web panel for entering or replacing your Client ID, choosing access mode, and signing in with light and dark theme support.
+- **Built-In Settings UI**: Rounded side-pane web panel for entering or replacing your Client ID, choosing access mode, and signing in. Automatically syncs with Antigravity's Dark and Light themes as well as your operating system color scheme.
 - **Smart Authentication Modes**: Automatically tests `http://127.0.0.1` loopback compatibility when you save a Client ID. Compatible apps enable native Antigravity multi-account GUI OAuth; all others fall back cleanly to single-user Device Code sign-in.
 - **Safe by Default**: Strict `readonly` and `mutate` command namespaces, draft-first replies, confirmation before outbound sends or deletes, Windows DPAPI encrypted local token storage, and automatic system timezone detection.
 
@@ -16,12 +20,12 @@ Read, search, draft, and send Outlook emails, manage calendar events, and inspec
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="assets/settings-setup.png" alt="Outlook Settings UI first-run Client ID prompt" width="100%">
-      <br><sub>First-run setup requiring your Client ID</sub>
+      <img src="assets/settings-light.png" alt="Outlook Settings UI in Light Mode" width="100%">
+      <br><sub>Light mode</sub>
     </td>
     <td align="center" width="50%">
-      <img src="assets/settings-connected.png" alt="Outlook Settings UI connected account view" width="100%">
-      <br><sub>Connected view with automatic loopback fallback</sub>
+      <img src="assets/settings-dark.png" alt="Outlook Settings UI in Dark Mode" width="100%">
+      <br><sub>Dark mode</sub>
     </td>
   </tr>
 </table>
@@ -149,4 +153,4 @@ outlook ui
 
 ## License
 
-MIT
+Licensed under the [MIT License](LICENSE). Copyright © 2026 Alexander-Bruce.
