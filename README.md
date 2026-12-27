@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Linux-supported-4b5563?style=flat-square" alt="Linux">
 </p>
 
-<p><strong>Plug-and-play Outlook plugin for Google Antigravity. Zero MCP, zero dependencies.</strong></p>
+<p><strong>Plug-and-play Outlook plugin for Google Antigravity.</strong></p>
 
 </div>
 
@@ -34,126 +34,69 @@
 
 ## Highlights
 
-- **Zero MCP Server**: Calls the official Microsoft Graph REST API directly on demand. No resident background server, no JSON-RPC overhead, no Node.js runtime.
-- **Plug-and-Play Experience**: Native Antigravity plugin with a built-in Settings UI, skills, and permission policies — works just like built-in Gmail and Outlook connectors. Install, paste your Client ID, and go.
-- **Pure Python & Cross-Platform**: Built entirely on the Python 3 standard library. Runs cleanly on Windows, macOS, and Linux with zero pip installs.
-- **Safe & Theme-Aware by Default**: Separate `readonly` and `mutate` namespaces, draft-first replies, explicit confirmation before sending or deleting, encrypted local credentials, automatic system timezone, and live Antigravity Dark and Light theme sync.
+- **Zero MCP**: Direct Microsoft Graph REST API on demand with no resident server and no third-party dependencies.
+- **Plug-and-Play**: Built-in Antigravity settings UI, skills, and permissions that match Antigravity Dark and Light themes automatically.
+- **Safe by Default**: Draft-first replies, confirmation before sending or deleting, encrypted local tokens, and automatic system timezone detection.
 
 ## Quick Start
 
-### 1. Install the Plugin
+### 1. Install
 
-Install directly with the Antigravity CLI:
+**Install with Antigravity Agent**
+
+Paste this prompt into Antigravity:
+
+```text
+Install https://github.com/Alexander-Bruce/outlook-for-antigravity into my global Antigravity plugins folder as outlook, then guide me through setting up my Microsoft Entra Client ID.
+```
+
+**Or install via CLI**
 
 ```bash
 agy plugin install https://github.com/Alexander-Bruce/outlook-for-antigravity
 ```
 
-Or clone manually into your global Antigravity plugins directory:
+### 2. Create Your Microsoft Entra Client ID
 
-```bash
-# macOS / Linux
-git clone https://github.com/Alexander-Bruce/outlook-for-antigravity.git ~/.gemini/config/plugins/outlook
-```
+No shared Client ID is bundled. Register your own free app using Microsoft's official documentation:
 
-```powershell
-# Windows PowerShell
-git clone https://github.com/Alexander-Bruce/outlook-for-antigravity.git "$env:USERPROFILE\.gemini\config\plugins\outlook"
-```
-
-### 2. Register Your Own Microsoft Entra Client ID
-
-This repository ships with **no hardcoded or shared Client ID**. Create your own free Microsoft Entra application using Microsoft's official guide:
-
-- Official quickstart: https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app
+- Quickstart guide: https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app
 - Microsoft Entra admin center: https://entra.microsoft.com
 
-Key settings when creating your app:
+When registering your app:
 
-1. **Supported account types**: Select personal accounts, organizational accounts, or both to match your mailbox.
-2. **Redirect URI**: Choose **Mobile and desktop applications** and add `http://127.0.0.1/callback` for native multi-account GUI sign-in. Apps without a `127.0.0.1` callback automatically fall back to single-user Device Code sign-in.
+1. **Supported account types**: Pick personal accounts, work accounts, or both.
+2. **Redirect URI**: Select **Mobile and desktop applications** and add `http://127.0.0.1/callback` for native multi-account GUI sign-in. Apps without it fall back automatically to single-user Device Code sign-in.
 3. **Authentication**: Enable **Allow public client flows**.
-4. **API permissions**: Add the delegated Microsoft Graph permissions listed below.
+4. **API permissions**: Add the Microsoft Graph delegated permissions below.
 
-### 3. Configure and Sign In
+### 3. Configure & Sign In
 
-**Option A — Built-In Settings UI**
-
-Open **Outlook Settings** in the Antigravity side pane, or launch it in your browser with:
-
-```bash
-outlook ui
-```
-
-Paste your Client ID, pick **Account Type** and **Access**, click **Save**, and sign in.
-
-**Option B — Terminal CLI**
-
-```bash
-outlook auth setup --client-id "<YOUR_CLIENT_ID>" --tenant consumers
-outlook auth login
-outlook auth status
-outlook readonly list --folder inbox --max 5
-```
-
-Use `--tenant common` for both personal and work accounts, or add `--readonly` to hard-lock read-only mode.
+Open **Outlook Settings** in the Antigravity side pane or run `outlook ui`, enter your Client ID, click **Save**, and sign in.
 
 ## Required Client ID Permissions
 
-Add these **Microsoft Graph Delegated permissions** to your Microsoft Entra application:
+Add these **Microsoft Graph Delegated** permissions to your Entra app:
 
-| Permission | Required For | Purpose |
+| Permission | Scope | Purpose |
 |---|---|---|
-| `offline_access` | Read-Only & Read-Write | Automatically refresh expired access tokens |
-| `User.Read` | Read-Only & Read-Write | Read your signed-in name and email address |
-| `MailboxSettings.Read` | Read-Only & Read-Write | Read mailbox settings and metadata |
-| `Mail.Read` | Read-Only | List, search, and read emails and attachments |
-| `Mail.ReadWrite` | Read-Write | Read mail, create or update drafts, flag, mark read, and move messages |
-| `Mail.Send` | Read-Write | Send emails and drafts after explicit user confirmation |
-| `Calendars.Read` | Read-Only | List calendars and read upcoming events |
-| `Calendars.ReadWrite` | Read-Write | Read, create, update, and respond to calendar events |
-| `Contacts.Read` | Read-Only | List and search contacts |
-| `Contacts.ReadWrite` | Read-Write | Search and create contacts |
+| `offline_access` | Required | Auto-refresh tokens |
+| `User.Read` | Required | Read signed-in profile |
+| `MailboxSettings.Read` | Required | Read mailbox metadata |
+| `Mail.Read` | Read-Only | Read emails and attachments |
+| `Mail.ReadWrite` | Read & Write | Read mail, draft, flag, and move |
+| `Mail.Send` | Read & Write | Send mail after confirmation |
+| `Calendars.Read` | Read-Only | View calendar events |
+| `Calendars.ReadWrite` | Read & Write | Manage and RSVP to events |
+| `Contacts.Read` | Read-Only | Search contacts |
+| `Contacts.ReadWrite` | Read & Write | Search and create contacts |
 
-## Settings Guide
+## Settings & Advanced
 
-Everyday setup stays minimal, while regional and single-tenant options live inside a collapsed **Advanced** section:
+Most users only need **Client ID**, **Account Type**, and **Access**. Rare regional and enterprise options stay collapsed under **Advanced** to keep setup clean:
 
-- **Client ID**: Required 36-character Microsoft Entra application GUID.
-- **Account Type**: Personal Hotmail/Outlook.com accounts, work or school accounts, or both.
-- **Access**: Full **Read & Write** or strict **Read-Only** lock.
-- **Why Advanced Exists**: Almost everyone uses the default global Microsoft cloud, so rare regional and single-tenant overrides stay hidden under **Advanced**:
-  - **Cloud**: Defaults to **Global**. Change to **China 21Vianet** only for Microsoft 365 operated by 21Vianet, or **US Gov** for GCC High.
-  - **Custom Tenant ID**: Optional directory GUID override used only when an organization locks an Entra app to a single tenant.
-- **Timezone**: Automatically detected from your operating system.
-
-## Common CLI Commands
-
-```bash
-# Read and search email
-outlook readonly list --folder inbox --unread --max 10 --toon
-outlook readonly read --folder inbox --unread --max 5
-outlook readonly search "invoice" --max 10 --toon
-outlook readonly thread "<CONVERSATION_ID>"
-
-# Create and manage drafts
-outlook readonly drafts
-outlook mutate create-draft --to "alice@example.com" --subject "Follow-up" --md --body-file ./body.md
-outlook mutate reply-draft "<MESSAGE_ID>" --md --body-file ./reply.md
-
-# Calendar and contacts
-outlook readonly calendar --days 7 --toon
-outlook readonly contacts --search "Alice" --toon
-
-# Standalone settings UI
-outlook ui
-```
-
-## Safety and Privacy
-
-- **Draft-first workflow**: New messages and replies default to drafts rather than sending immediately.
-- **Confirmation boundaries**: Sending mail, responding to calendar invites, and deleting drafts require explicit confirmation and are mapped to separate actions in `policy.json`.
-- **Encrypted local credentials**: Local tokens are encrypted with Windows DPAPI on Windows and `0600` file permissions on macOS and Linux, stored outside the plugin folder under `~/.gemini/antigravity/plugin_data/outlook/`.
+- **Cloud**: Defaults to **Global** for personal and international Microsoft 365 accounts. Switch to **China 21Vianet** or **US Gov** only for sovereign clouds.
+- **Custom Tenant ID**: Optional directory GUID override for single-tenant company apps.
 
 ## License
 
