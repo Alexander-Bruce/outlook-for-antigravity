@@ -32,9 +32,16 @@
 
 ## Highlights
 
-- **Zero MCP**: Direct Microsoft Graph REST API on demand with no resident server and no third-party dependencies.
-- **Plug-and-Play**: Built-in Antigravity settings UI, skills, and permissions that match Antigravity Dark and Light themes automatically.
-- **Safe by Default**: Draft-first replies, `--dry-run` preview on every mutating command, confirmation before sending or deleting, encrypted local tokens (Windows DPAPI / macOS Keychain / Linux Secret Service), large attachment uploads (up to 150 MB), and automatic system timezone detection.
+- **Full Outlook Coverage**: Mail (read, search, threads, drafts, reply/forward, flags, folders), Calendar (expanded recurring views, create/update, RSVP), Contacts, Inbox Rules, Categories, large attachments up to 150 MB (`createUploadSession`), compact `--toon` output, and raw read-only Microsoft Graph `GET` queries.
+- **Zero MCP & Zero Dependencies**: Pure Python 3.9+ standard library talking directly to Microsoft Graph v1.0 on demand — no resident MCP server, no `pip` or `npm` dependencies.
+- **Plug-and-Play for Antigravity**: Embedded **Outlook Settings** side-pane UI with automatic Dark/Light theme sync, adaptive multi-account GUI OAuth (with Device Code fallback), skills, and granular `policy.json` permissions.
+- **Safe by Default**: Draft-first replies, `--dry-run` preview on every mutating command, confirmation before sending or deleting, encrypted local tokens (Windows DPAPI / macOS Keychain / Linux Secret Service), path-safe attachment downloads, and automatic system timezone detection.
+
+## Compatibility
+
+- **Antigravity App (2.0+)**: Full support, including the embedded **Outlook Settings** side pane, native `policy.json` approval prompts, and GUI multi-account OAuth.
+- **Antigravity CLI (`agy`) & Antigravity IDE**: Full CLI and Skill support (`outlook ui` launches the Settings UI in your browser).
+- **Runtime**: Python 3.9+ on Windows, macOS, and Linux (standard library only).
 
 ## Quick Start
 
