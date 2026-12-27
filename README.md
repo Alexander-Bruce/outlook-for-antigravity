@@ -1,21 +1,23 @@
-# Outlook for Antigravity
+<div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Python 3](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)
-![Microsoft Graph](https://img.shields.io/badge/API-Microsoft%20Graph-0078D4.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img alt="Outlook for Antigravity" src="assets/hero-light.svg" width="420">
+</picture>
 
-Zero-dependency Microsoft Graph Outlook plugin for Google Antigravity with a built-in settings UI.
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0078D4?style=flat-square" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/MCP-zero-16a34a?style=flat-square" alt="Zero MCP">
+  <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square" alt="Python 3.9+">
+  <img src="https://img.shields.io/badge/Windows-supported-4b5563?style=flat-square" alt="Windows">
+  <img src="https://img.shields.io/badge/macOS-supported-4b5563?style=flat-square" alt="macOS">
+  <img src="https://img.shields.io/badge/Linux-supported-4b5563?style=flat-square" alt="Linux">
+</p>
 
-Read, search, draft, and send Outlook emails, manage calendar events, and inspect contacts directly through the official Microsoft Graph REST API. Built entirely on the Python 3 standard library with no MCP server and no Node.js runtime required.
+<p><strong>Plug-and-play Outlook plugin for Google Antigravity. Zero MCP, zero dependencies.</strong></p>
 
-## Highlights
-
-- **Direct Microsoft Graph CLI**: Pure Python 3 standard library across Windows, macOS, and Linux.
-- **Built-In Settings UI**: Rounded side-pane web panel for entering or replacing your Client ID, choosing access mode, and signing in. Automatically syncs with Antigravity's Dark and Light themes as well as your operating system color scheme.
-- **Smart Authentication Modes**: Automatically tests `http://127.0.0.1` loopback compatibility when you save a Client ID. Compatible apps enable native Antigravity multi-account GUI OAuth; all others fall back cleanly to single-user Device Code sign-in.
-- **Safe by Default**: Strict `readonly` and `mutate` command namespaces, draft-first replies, confirmation before outbound sends or deletes, Windows DPAPI encrypted local token storage, and automatic system timezone detection.
-
-## Settings UI
+</div>
 
 <table>
   <tr>
@@ -29,6 +31,13 @@ Read, search, draft, and send Outlook emails, manage calendar events, and inspec
     </td>
   </tr>
 </table>
+
+## Highlights
+
+- **Zero MCP Server**: Calls the official Microsoft Graph REST API directly on demand. No resident background server, no JSON-RPC overhead, no Node.js runtime.
+- **Plug-and-Play Experience**: Native Antigravity plugin with a built-in Settings UI, skills, and permission policies — works just like built-in Gmail and Outlook connectors. Install, paste your Client ID, and go.
+- **Pure Python & Cross-Platform**: Built entirely on the Python 3 standard library. Runs cleanly on Windows, macOS, and Linux with zero pip installs.
+- **Safe & Theme-Aware by Default**: Separate `readonly` and `mutate` namespaces, draft-first replies, explicit confirmation before sending or deleting, encrypted local credentials, automatic system timezone, and live Antigravity Dark and Light theme sync.
 
 ## Quick Start
 
@@ -54,40 +63,35 @@ git clone https://github.com/Alexander-Bruce/outlook-for-antigravity.git "$env:U
 
 ### 2. Register Your Own Microsoft Entra Client ID
 
-This repository ships with **no hardcoded or shared Client ID**. Create your own free Microsoft Entra application following the official Microsoft guide:
+This repository ships with **no hardcoded or shared Client ID**. Create your own free Microsoft Entra application using Microsoft's official guide:
 
 - Official quickstart: https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app
 - Microsoft Entra admin center: https://entra.microsoft.com
 
-When creating your app registration:
+Key settings when creating your app:
 
-1. **Supported account types**: Pick personal Microsoft accounts, organizational accounts, or both to match your mailbox.
-2. **Redirect URI**: Choose **Mobile and desktop applications** and add `http://127.0.0.1/callback` if you want native Antigravity multi-account GUI sign-in. Apps without a `127.0.0.1` callback still work automatically through single-user Device Code fallback.
-3. **Authentication**: Turn on **Allow public client flows**.
+1. **Supported account types**: Select personal accounts, organizational accounts, or both to match your mailbox.
+2. **Redirect URI**: Choose **Mobile and desktop applications** and add `http://127.0.0.1/callback` for native multi-account GUI sign-in. Apps without a `127.0.0.1` callback automatically fall back to single-user Device Code sign-in.
+3. **Authentication**: Enable **Allow public client flows**.
 4. **API permissions**: Add the delegated Microsoft Graph permissions listed below.
 
 ### 3. Configure and Sign In
 
 **Option A — Built-In Settings UI**
 
-Open the **Outlook Settings** panel in the Antigravity side pane, or launch it in your browser with:
+Open **Outlook Settings** in the Antigravity side pane, or launch it in your browser with:
 
 ```bash
 outlook ui
 ```
 
-Paste your Client ID, select **Account Type** and **Access**, click **Save**, and sign in.
+Paste your Client ID, pick **Account Type** and **Access**, click **Save**, and sign in.
 
 **Option B — Terminal CLI**
 
 ```bash
-# Save your Client ID and auto-detect OAuth mode
 outlook auth setup --client-id "<YOUR_CLIENT_ID>" --tenant consumers
-
-# Sign in via Microsoft Device Code Flow
 outlook auth login
-
-# Verify sign-in and list latest inbox emails
 outlook auth status
 outlook readonly list --folder inbox --max 5
 ```
@@ -113,15 +117,15 @@ Add these **Microsoft Graph Delegated permissions** to your Microsoft Entra appl
 
 ## Settings Guide
 
-The settings UI keeps everyday configuration minimal and tucks rare regional or enterprise options into a collapsed **Advanced** section:
+Everyday setup stays minimal, while regional and single-tenant options live inside a collapsed **Advanced** section:
 
-- **Client ID**: Your 36-character Microsoft Entra application GUID. Required before the plugin can operate. Saving automatically checks `127.0.0.1` loopback support.
-- **Account Type**: Chooses personal Hotmail/Outlook.com accounts, work or school accounts, or both.
-- **Access**: Switches between full **Read & Write** and strict **Read-Only** mode.
-- **Why Advanced Exists**: Most users run on the standard global Microsoft cloud and never need regional endpoints or single-tenant directory overrides. Hiding them under **Advanced** keeps first-time setup uncluttered while still supporting enterprise and regional environments:
-  - **Cloud**: Defaults to **Global** for all personal and international Microsoft 365 accounts. Change to **China 21Vianet** only for Microsoft 365 operated by 21Vianet, or **US Gov** for GCC High.
-  - **Custom Tenant ID**: Optional directory GUID override used only when an organization restricts its Entra app to a single tenant.
-- **Timezone**: Automatically detected from your operating system with no manual setup required.
+- **Client ID**: Required 36-character Microsoft Entra application GUID.
+- **Account Type**: Personal Hotmail/Outlook.com accounts, work or school accounts, or both.
+- **Access**: Full **Read & Write** or strict **Read-Only** lock.
+- **Why Advanced Exists**: Almost everyone uses the default global Microsoft cloud, so rare regional and single-tenant overrides stay hidden under **Advanced**:
+  - **Cloud**: Defaults to **Global**. Change to **China 21Vianet** only for Microsoft 365 operated by 21Vianet, or **US Gov** for GCC High.
+  - **Custom Tenant ID**: Optional directory GUID override used only when an organization locks an Entra app to a single tenant.
+- **Timezone**: Automatically detected from your operating system.
 
 ## Common CLI Commands
 
