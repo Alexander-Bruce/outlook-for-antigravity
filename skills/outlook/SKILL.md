@@ -37,6 +37,8 @@ Never inspect or dump `accounts.dpapi`.
 - **Explicit confirmation before external actions**:
   - Always show recipients, subject, and body summary and obtain explicit user confirmation before running `mutate send`, `mutate send-draft`, `mutate delete-draft`, `mutate respond-event`, or `mutate create-event` with `--attendees`.
   - Default to `mutate create-draft`, `mutate reply-draft`, or `mutate forward-draft` when drafting responses.
+- **Dry-run verification**: Every `mutate` subcommand supports `--dry-run` to validate inputs and preview the exact Graph API request without making any network call.
+- **Large attachments**: `--file` supports inline attachments up to 3 MB and automatically switches to Microsoft Graph chunked upload sessions (`createUploadSession`) for files up to 150 MB.
 - **Windows multiline or `%` bodies**: Write multiline, Markdown `--md`, HTML `--html`, or `%`-containing bodies to a UTF-8 scratch file with `write_file` and pass `--body-file <path>`.
 
 ## Workflows
@@ -75,6 +77,9 @@ outlook mutate create-draft --to "alice@example.com" --subject "Follow-up" --md 
 outlook mutate update-draft <DRAFT_ID> --md --body-file ./body_v2.md
 outlook mutate reply-draft <MESSAGE_ID> --md --body-file ./reply.md
 outlook mutate forward-draft <MESSAGE_ID> --to "bob@example.com" --body "FYI"
+
+# Preview without sending:
+outlook mutate send --to "alice@example.com" --subject "Update" --md --body-file ./body.md --dry-run
 
 # Only after explicit user confirmation:
 outlook mutate send-draft <DRAFT_ID>

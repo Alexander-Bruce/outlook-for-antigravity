@@ -7,6 +7,7 @@
 </picture>
 
 <p>
+  <a href="https://github.com/Alexander-Bruce/outlook-for-antigravity/actions/workflows/ci.yml"><img src="https://github.com/Alexander-Bruce/outlook-for-antigravity/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0078D4?style=flat-square" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/MCP-zero-16a34a?style=flat-square" alt="Zero MCP">
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square" alt="Python 3.9+">
@@ -36,7 +37,7 @@
 
 - **Zero MCP**: Direct Microsoft Graph REST API on demand with no resident server and no third-party dependencies.
 - **Plug-and-Play**: Built-in Antigravity settings UI, skills, and permissions that match Antigravity Dark and Light themes automatically.
-- **Safe by Default**: Draft-first replies, confirmation before sending or deleting, encrypted local tokens, and automatic system timezone detection.
+- **Safe by Default**: Draft-first replies, `--dry-run` preview on every mutating command, confirmation before sending or deleting, encrypted local tokens (Windows DPAPI / macOS Keychain / Linux Secret Service), large attachment uploads (up to 150 MB), and automatic system timezone detection.
 
 ## Quick Start
 
@@ -74,6 +75,8 @@ When registering your app:
 
 Open **Outlook Settings** in the Antigravity side pane or run `outlook ui`, enter your Client ID, click **Save**, and sign in.
 
+> **macOS / Linux note**: Antigravity launches the sidecar via `python`. If your system only provides `python3`, run `outlook ui` (which resolves `python3` automatically) or symlink `python` to `python3`.
+
 ## Required Client ID Permissions
 
 Add these **Microsoft Graph Delegated** permissions to your Entra app:
@@ -100,9 +103,16 @@ Most users only need **Client ID**, **Account Type**, and **Access**. Rare regio
 
 ## Safety and Privacy
 
-- **Draft-first workflow**: New messages and replies default to drafts rather than sending immediately.
+- **Draft-first & `--dry-run`**: New messages and replies default to drafts, and every `mutate` command supports `--dry-run` to preview the exact Microsoft Graph request without network side effects.
 - **Confirmation boundaries**: Sending mail, responding to calendar invites, and deleting drafts require explicit confirmation and map to dedicated actions in `policy.json`.
-- **Encrypted local credentials**: Tokens are encrypted with Windows DPAPI on Windows and `0600` file permissions on macOS and Linux, stored outside the plugin folder under `~/.gemini/antigravity/plugin_data/outlook/`.
+- **Encrypted local credentials**: Tokens are encrypted via Windows DPAPI, macOS Keychain, or Linux Secret Service (with `0600` fallback), stored outside the plugin folder under `~/.gemini/antigravity/plugin_data/outlook/`.
+- **Hardened local UI**: The Settings UI sidecar binds strictly to `127.0.0.1`, enforces per-session cryptographic tokens (including standalone `outlook ui`), and blocks DNS-rebinding and cross-origin POST requests.
+
+## Development & Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## License
 
