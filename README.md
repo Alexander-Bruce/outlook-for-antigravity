@@ -7,13 +7,10 @@
 </picture>
 
 <p>
-  <a href="https://github.com/Alexander-Bruce/outlook-for-antigravity/actions/workflows/ci.yml"><img src="https://github.com/Alexander-Bruce/outlook-for-antigravity/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0078D4?style=flat-square" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/MCP-zero-16a34a?style=flat-square" alt="Zero MCP">
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square" alt="Python 3.9+">
-  <img src="https://img.shields.io/badge/Windows-supported-4b5563?style=flat-square" alt="Windows">
-  <img src="https://img.shields.io/badge/macOS-supported-4b5563?style=flat-square" alt="macOS">
-  <img src="https://img.shields.io/badge/Linux-supported-4b5563?style=flat-square" alt="Linux">
+  <img src="https://img.shields.io/badge/Microsoft%20Graph-v1.0-0078D4?style=flat-square" alt="Microsoft Graph v1.0">
+  <img src="https://img.shields.io/badge/Platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-4b5563?style=flat-square" alt="Windows, macOS, Linux">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4b5563?style=flat-square" alt="MIT License"></a>
 </p>
 
 <p><strong>Plug-and-play Outlook plugin for Google Antigravity.</strong></p>
