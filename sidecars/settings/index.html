@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Outlook Settings</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="brand">
+        <img id="brand-logo" src="/logo.svg" alt="" width="40" height="40" class="brand-icon">
+        <div>
+          <h1 class="brand-name">Outlook</h1>
+          <p class="brand-tagline">Microsoft Graph Mail &amp; Calendar</p>
+        </div>
+      </div>
+      <span id="status-pill" class="badge badge-neutral">Loading</span>
+    </header>
+
+    <section id="missing-banner" class="notice notice-error" hidden>
+      <strong>Client ID required</strong>
+      <p>Enter a Microsoft Entra Client ID below to activate this plugin.</p>
+    </section>
+
+    <section class="card" aria-labelledby="setup-heading">
+      <div class="card-header">
+        <h2 id="setup-heading">Setup</h2>
+        <button id="btn-reset" type="button" class="link-btn" hidden>Reset</button>
+      </div>
+
+      <form id="config-form" novalidate>
+        <div class="field">
+          <label for="client-id">Client ID</label>
+          <span id="client-id-hint" class="hint">Required Microsoft Entra application GUID</span>
+          <input
+            id="client-id"
+            name="client_id"
+            type="text"
+            required
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="00000000-0000-0000-0000-000000000000"
+            pattern="^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            aria-describedby="client-id-hint"
+            data-error="client-id-error"
+          >
+          <div id="client-id-error" class="error-msg">
+            <span role="img" aria-label="Error">✕</span> Enter a valid 36-character Microsoft Entra Client ID.
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="tenant">Account Type</label>
+            <select id="tenant" name="tenant" class="custom-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="consumers">Personal</option>
+              <option value="common">Personal &amp; Work</option>
+              <option value="organizations">Work or School</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="access-mode">Access</label>
+            <select id="access-mode" name="readonly" class="custom-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="readwrite">Read &amp; Write</option>
+              <option value="readonly">Read-Only</option>
+            </select>
+          </div>
+        </div>
+
+        <details id="advanced-section" class="advanced">
+          <summary>Advanced</summary>
+          <div class="advanced-body">
+            <div class="field">
+              <label for="cloud">Cloud</label>
+              <select id="cloud" name="cloud" class="custom-select">
+                <button><selectedcontent></selectedcontent></button>
+                <option value="global">Global</option>
+                <option value="china">China 21Vianet</option>
+                <option value="gcc-high">US Gov</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="custom-tenant">Custom Tenant ID</label>
+              <span id="custom-tenant-hint" class="hint">Optional directory GUID override</span>
+              <input
+                id="custom-tenant"
+                name="custom_tenant"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Leave blank to use Account Type"
+                aria-describedby="custom-tenant-hint"
+              >
+            </div>
+          </div>
+        </details>
+
+        <div id="mode-note" class="mode-note" hidden aria-live="polite"></div>
+
+        <div class="form-footer">
+          <button id="btn-save" type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="account-heading">
+      <div class="card-header">
+        <h2 id="account-heading">Account</h2>
+      </div>
+
+      <div id="account-body"></div>
+
+      <div id="device-panel" class="device-box" hidden>
+        <div class="device-top">
+          <span class="device-label">Microsoft Device Code</span>
+          <button id="btn-cancel-login" type="button" class="link-btn">Cancel</button>
+        </div>
+        <div class="device-code-wrap">
+          <code id="device-code" class="device-code">--------</code>
+        </div>
+        <p id="device-msg" class="device-msg"></p>
+        <div class="device-actions">
+          <a id="device-link" href="https://www.microsoft.com/link" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Microsoft Login</a>
+          <button id="btn-copy-code" type="button" class="btn btn-soft">Copy Code</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      Replies default to drafts · Sending and deleting ask first · System timezone auto-detected
+    </footer>
+  </main>
+
+  <dialog id="fallback-dialog" closedby="any" aria-labelledby="fallback-title">
+    <h1 id="fallback-title" class="modal-title">Using Single-User Mode</h1>
+    <p class="modal-text">
+      This Client ID does not accept the local loopback callback required for multi-account GUI sign-in. Outlook has switched to single-user device code mode and is ready to use.
+    </p>
+    <p class="modal-sub">
+      Replace the Client ID anytime with a self-registered Entra app to enable multi-account GUI sign-in.
+    </p>
+    <form method="dialog" class="modal-actions">
+      <button id="btn-fallback-signin" value="login" class="btn btn-soft">Sign In Now</button>
+      <button value="ok" class="btn btn-primary" autofocus>Done</button>
+    </form>
+  </dialog>
+
+  <dialog id="switch-dialog" closedby="closerequest" aria-labelledby="switch-title">
+    <h1 id="switch-title" class="modal-title">Replace Client ID?</h1>
+    <p class="modal-text">
+      Switching to a different Client ID will re-check sign-in compatibility.
+    </p>
+    <label class="toggle-row">
+      <input id="switch-clear-tokens" type="checkbox" checked>
+      <span>Sign out of the previous Client ID session</span>
+    </label>
+    <form method="dialog" class="modal-actions">
+      <button value="cancel" class="btn btn-soft" autofocus>Cancel</button>
+      <button value="confirm" class="btn btn-primary">Replace</button>
+    </form>
+  </dialog>
+
+  <dialog id="reset-dialog" closedby="closerequest" aria-labelledby="reset-title">
+    <h1 id="reset-title" class="modal-title">Reset Setup?</h1>
+    <p class="modal-text">
+      This clears the saved Client ID and local sign-in. You will need to enter a Client ID again to use Outlook.
+    </p>
+    <form method="dialog" class="modal-actions">
+      <button value="cancel" class="btn btn-soft" autofocus>Cancel</button>
+      <button value="confirm" class="btn btn-danger">Reset</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+{
+  "clis": {
+    "outlook": {
+      "version": 1,
+      "rules": [
+        {
+          "match": [
+            "readonly"
+          ],
+          "action": "read",
+          "idArg": 1
+        },
+        {
+          "match": [
+            "auth",
+            "status"
+          ],
+          "action": "read"
+        },
+        {
+          "match": [
+            "mutate",
+            "send"
+          ],
+          "action": "send"
+        },
+        {
+          "match": [
+            "mutate",
+            "send-draft"
+          ],
+          "action": "send",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "respond-event"
+          ],
+          "action": "send",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "create-draft"
+          ],
+          "action": "draft"
+        },
+        {
+          "match": [
+            "mutate",
+            "update-draft"
+          ],
+          "action": "draft",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "reply-draft"
+          ],
+          "action": "draft",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "forward-draft"
+          ],
+          "action": "draft",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "delete-draft"
+          ],
+          "action": "delete",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "create-event"
+          ],
+          "action": "write"
+        },
+        {
+          "match": [
+            "mutate",
+            "create-folder"
+          ],
+          "action": "write"
+        },
+        {
+          "match": [
+            "mutate",
+            "create-contact"
+          ],
+          "action": "write"
+        },
+        {
+          "match": [
+            "mutate"
+          ],
+          "action": "write",
+          "idArg": 1
+        }
+      ],
+      "defaultGrants": [
+        "outlook.read({\"id\":\"*\"})"
+      ],
+      "implies": {
+        "delete": [
+          "read"
+        ],
+        "draft": [
+          "read"
+        ],
+        "send": [
+          "read"
+        ],
+        "write": [
+          "read"
+        ]
+      },
+      "describe": {
+        "read": "read Outlook item {id}",
+        "draft": "create or update an Outlook draft for {id}",
+        "send": "send an Outlook email or respond to calendar invite {id}",
+        "write": "modify Outlook item {id}",
+        "delete": "delete Outlook draft {id}"
+      },
+      "labels": {
+        "read": "Read Outlook emails, calendar, and contacts",
+        "draft": "Create and update Outlook drafts",
+        "send": "Send Outlook emails and respond to calendar invites",
+        "write": "Modify Outlook messages, folders, calendar events, and contacts",
+        "delete": "Delete Outlook drafts"
+      },
+      "anyResource": "Any Outlook item",
+      "knownCommands": {
+        "mutate": [
+          "copy",
+          "create-contact",
+          "create-draft",
+          "create-event",
+          "create-folder",
+          "delete-draft",
+          "flag",
+          "forward-draft",
+          "mark-read",
+          "mark-unread",
+          "move",
+          "reply-draft",
+          "respond-event",
+          "send",
+          "send-draft",
+          "update-draft",
+          "update-event"
+        ]
+      }
+    }
+  }
+}

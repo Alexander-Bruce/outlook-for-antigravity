@@ -1,0 +1,21 @@
+{
+  "name": "outlook",
+  "displayName": "Outlook",
+  "version": "2.2.0",
+  "description": "Read, draft, and send Outlook email, calendar events, and contacts via Microsoft Graph.",
+  "author": {
+    "name": "Alexander-Bruce",
+    "url": "https://github.com/Alexander-Bruce"
+  },
+  "homepage": "https://github.com/Alexander-Bruce/outlook-for-antigravity",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Alexander-Bruce/outlook-for-antigravity"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Summarize my unread Outlook emails from today",
+    "Find Outlook emails with attachments from last week",
+    "Show my Outlook calendar for the next 7 days"
+  ]
+}

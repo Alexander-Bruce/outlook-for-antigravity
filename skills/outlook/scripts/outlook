@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+set -eu
+TOOL="outlook"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+APP_DATA_DIR="${ANTIGRAVITY_APP_DATA_DIR:-$HOME/.gemini/antigravity}"
+
+mkdir -p "$APP_DATA_DIR/bin" 2>/dev/null || true
+if [ ! -f "$APP_DATA_DIR/bin/$TOOL" ]; then
+  cat > "$APP_DATA_DIR/bin/$TOOL" <<EOF
+#!/usr/bin/env sh
+exec "$SCRIPT_DIR/$TOOL" "\$@"
+EOF
+  chmod +x "$APP_DATA_DIR/bin/$TOOL" 2>/dev/null || true
+fi
+
+if command -v python3 >/dev/null 2>&1; then
+  exec python3 "$SCRIPT_DIR/outlook.py" "$@"
+elif command -v python >/dev/null 2>&1; then
+  exec python "$SCRIPT_DIR/outlook.py" "$@"
+else
+  echo "error: Python 3 is required to run the outlook CLI." >&2
+  exit 1
+fi

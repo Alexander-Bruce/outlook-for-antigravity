@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+auth.json
+accounts.dpapi
+accounts.json
+config.json
+.DS_Store
+Thumbs.db
