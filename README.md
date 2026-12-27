@@ -98,6 +98,12 @@ Most users only need **Client ID**, **Account Type**, and **Access**. Rare regio
 - **Cloud**: Defaults to **Global** for personal and international Microsoft 365 accounts. Switch to **China 21Vianet** or **US Gov** only for sovereign clouds.
 - **Custom Tenant ID**: Optional directory GUID override for single-tenant company apps.
 
+## Safety and Privacy
+
+- **Draft-first workflow**: New messages and replies default to drafts rather than sending immediately.
+- **Confirmation boundaries**: Sending mail, responding to calendar invites, and deleting drafts require explicit confirmation and map to dedicated actions in `policy.json`.
+- **Encrypted local credentials**: Tokens are encrypted with Windows DPAPI on Windows and `0600` file permissions on macOS and Linux, stored outside the plugin folder under `~/.gemini/antigravity/plugin_data/outlook/`.
+
 ## License
 
 Licensed under the [MIT License](LICENSE). Copyright © 2026 Alexander-Bruce.
