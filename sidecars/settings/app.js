@@ -80,9 +80,6 @@
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) void syncHostTheme();
   });
-  setInterval(() => {
-    if (!document.hidden) void syncHostTheme();
-  }, 5000);
   applyResolvedTheme();
 
   const brandLogo = document.getElementById('brand-logo');
@@ -91,8 +88,9 @@
   }
 
   async function api(path, options = {}) {
+    const authHeaders = gatewayToken ? { 'X-Sidecar-Token': gatewayToken } : {};
     const res = await fetch(withToken(path), {
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      headers: { 'Content-Type': 'application/json', ...authHeaders, ...(options.headers || {}) },
       ...options,
     });
     const data = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));

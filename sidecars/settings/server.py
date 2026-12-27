@@ -8,6 +8,7 @@ import http.cookies
 import json
 import os
 import re
+import secrets
 import signal
 import subprocess
 import sys
@@ -187,23 +188,20 @@ DEVICE_LOGIN = DeviceLoginManager()
 
 
 def read_host_theme_mode() -> str:
-    """Read only Antigravity's configured themeMode (dark/light/system)."""
-    cfg_file = Path.home() / ".gemini" / "config" / "config.json"
-    try:
-        if not cfg_file.is_file() or cfg_file.stat().st_size > 1_048_576:
-            return "system"
-        raw = json.loads(cfg_file.read_text(encoding="utf-8-sig"))
-        mode = str((raw.get("userSettings") or {}).get("themeMode") or "").strip()
-        return {
-            "THEME_MODE_DARK": "dark",
-            "THEME_MODE_LIGHT": "light",
-            "THEME_MODE_SYSTEM": "system",
-            "dark": "dark",
-            "light": "light",
-            "system": "system",
-        }.get(mode, "system")
-    except Exception:
-        return "system"
+    """Resolve optional host theme hint from environment without touching host config files."""
+    mode = (
+        os.environ.get("ANTIGRAVITY_THEME_MODE")
+        or os.environ.get("OUTLOOK_THEME_MODE")
+        or ""
+    ).strip()
+    return {
+        "THEME_MODE_DARK": "dark",
+        "THEME_MODE_LIGHT": "light",
+        "THEME_MODE_SYSTEM": "system",
+        "dark": "dark",
+        "light": "light",
+        "system": "system",
+    }.get(mode, "system")
 
 
 def handle_get_status() -> dict[str, Any]:
@@ -329,7 +327,7 @@ def make_handler(expected_token: str) -> type[BaseHTTPRequestHandler]:
             host = self.headers.get("Host") or ""
             return bool(LOOPBACK_HOST_RE.match(host))
 
-        def _extract_token(self, query: dict[str, list[str]]) -> str:
+        def _extract_non_cookie_token(self, query: dict[str, list[str]]) -> str:
             for key in ("token", "_sidecar_token"):
                 vals = query.get(key)
                 if vals and vals[0]:
@@ -341,6 +339,12 @@ def make_handler(expected_token: str) -> type[BaseHTTPRequestHandler]:
             auth = (self.headers.get("Authorization") or "").strip()
             if auth.lower().startswith("bearer "):
                 return auth[7:].strip()
+            return ""
+
+        def _extract_token(self, query: dict[str, list[str]]) -> str:
+            direct = self._extract_non_cookie_token(query)
+            if direct:
+                return direct
             raw_cookie = self.headers.get("Cookie") or ""
             if raw_cookie:
                 c = http.cookies.SimpleCookie()
@@ -352,10 +356,14 @@ def make_handler(expected_token: str) -> type[BaseHTTPRequestHandler]:
                     pass
             return ""
 
-        def _authorized(self, query: dict[str, list[str]]) -> bool:
+        def _authorized(self, query: dict[str, list[str]], *, require_non_cookie: bool = False) -> bool:
             if not expected_token:
-                return True
-            provided = self._extract_token(query)
+                return False
+            provided = (
+                self._extract_non_cookie_token(query)
+                if require_non_cookie
+                else self._extract_token(query)
+            )
             return bool(provided) and hmac.compare_digest(provided, expected_token)
 
         def do_GET(self) -> None:
@@ -423,12 +431,18 @@ def make_handler(expected_token: str) -> type[BaseHTTPRequestHandler]:
                 return
             host = self.headers.get("Host") or ""
             origin = self.headers.get("Origin")
-            if origin and origin not in (f"http://{host}", "null"):
+            parsed = urllib.parse.urlparse(self.path)
+            query = urllib.parse.parse_qs(parsed.query)
+
+            if origin == "null":
+                # Only allow sandboxed WebView `Origin: null` when accompanied by an explicit non-cookie token.
+                if not self._authorized(query, require_non_cookie=True):
+                    self._send_json(403, {"ok": False, "error": "Cross-origin request rejected"})
+                    return
+            elif origin and origin != f"http://{host}":
                 self._send_json(403, {"ok": False, "error": "Cross-origin request rejected"})
                 return
 
-            parsed = urllib.parse.urlparse(self.path)
-            query = urllib.parse.parse_qs(parsed.query)
             if not self._authorized(query):
                 self._send_json(401, {"ok": False, "error": "Unauthorized"})
                 return
@@ -482,6 +496,10 @@ def main() -> None:
     )
     port = int(port_raw)
     token = (os.environ.get("ANTIGRAVITY_SIDECAR_WEB_TOKEN") or "").strip()
+    generated_token = False
+    if not token:
+        token = secrets.token_urlsafe(32)
+        generated_token = True
 
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(token))
 
@@ -495,7 +513,11 @@ def main() -> None:
         except Exception:
             pass
 
-    print(f"[sidecar] listening on 127.0.0.1:{server.server_address[1]}", flush=True)
+    bound_port = server.server_address[1]
+    if generated_token:
+        print(f"[sidecar] listening on http://127.0.0.1:{bound_port}/?token={token}", flush=True)
+    else:
+        print(f"[sidecar] listening on 127.0.0.1:{bound_port}", flush=True)
     try:
         server.serve_forever()
     finally:
