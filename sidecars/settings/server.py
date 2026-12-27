@@ -186,6 +186,26 @@ class DeviceLoginManager:
 DEVICE_LOGIN = DeviceLoginManager()
 
 
+def read_host_theme_mode() -> str:
+    """Read only Antigravity's configured themeMode (dark/light/system)."""
+    cfg_file = Path.home() / ".gemini" / "config" / "config.json"
+    try:
+        if not cfg_file.is_file() or cfg_file.stat().st_size > 1_048_576:
+            return "system"
+        raw = json.loads(cfg_file.read_text(encoding="utf-8-sig"))
+        mode = str((raw.get("userSettings") or {}).get("themeMode") or "").strip()
+        return {
+            "THEME_MODE_DARK": "dark",
+            "THEME_MODE_LIGHT": "light",
+            "THEME_MODE_SYSTEM": "system",
+            "dark": "dark",
+            "light": "light",
+            "system": "system",
+        }.get(mode, "system")
+    except Exception:
+        return "system"
+
+
 def handle_get_status() -> dict[str, Any]:
     st_res = run_outlook(["auth", "status", "--json"])
     probe_res = run_outlook(["auth", "gui-oauth", "--check", "--json"])
@@ -218,6 +238,7 @@ def handle_get_status() -> dict[str, Any]:
         "status": status,
         "probe": probe,
         "device_login": DEVICE_LOGIN.snapshot(),
+        "host_theme": read_host_theme_mode(),
     }
 
 
@@ -355,10 +376,33 @@ def make_handler(expected_token: str) -> type[BaseHTTPRequestHandler]:
                 )
 
             if path == "/preload.js":
-                self._send_bytes(200, "application/javascript; charset=utf-8", b"// Outlook settings panel\n")
+                preload_js = (
+                    "(function(){\n"
+                    "  window.addEventListener('message', function(ev){\n"
+                    "    var d = ev && ev.data;\n"
+                    "    if (!d || typeof d !== 'object') return;\n"
+                    "    var vars = d.variables || d.cssVariables || d.vars || (d.styles && d.styles.variables);\n"
+                    "    if (vars && typeof vars === 'object') {\n"
+                    "      var r = document.documentElement;\n"
+                    "      Object.keys(vars).forEach(function(k){\n"
+                    "        if (k.indexOf('--') === 0 && typeof vars[k] === 'string') r.style.setProperty(k, vars[k]);\n"
+                    "      });\n"
+                    "    }\n"
+                    "    var t = typeof d.theme === 'string' ? d.theme : (typeof d.themeMode === 'string' ? d.themeMode : '');\n"
+                    "    if (t === 'dark' || t === 'light') {\n"
+                    "      document.documentElement.dataset.hostTheme = t;\n"
+                    "      window.dispatchEvent(new CustomEvent('outlook:host-theme', { detail: t }));\n"
+                    "    }\n"
+                    "  });\n"
+                    "})();\n"
+                ).encode("utf-8")
+                self._send_bytes(200, "application/javascript; charset=utf-8", preload_js)
                 return
             if path == "/_sidecar/info":
                 self._send_json(200, {"id": "outlook/settings", "runtime": "python"})
+                return
+            if path == "/api/theme":
+                self._send_json(200, {"ok": True, "mode": read_host_theme_mode()})
                 return
             if path == "/api/status":
                 self._send_json(200, handle_get_status())

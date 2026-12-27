@@ -1,12 +1,89 @@
 (() => {
   const qs = new URLSearchParams(window.location.search);
   const gatewayToken = qs.get('token') || qs.get('_sidecar_token') || '';
+  const queryTheme = qs.get('theme');
 
   function withToken(url) {
     if (!gatewayToken) return url;
     const sep = url.includes('?') ? '&' : '?';
     return `${url}${sep}token=${encodeURIComponent(gatewayToken)}`;
   }
+
+  // Automatic theme sync: query override -> Antigravity host signals -> OS prefers-color-scheme
+  const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  let hostConfiguredMode = 'system';
+  let postMessageTheme = '';
+
+  function schemeFromCssColor(raw) {
+    if (!raw || !CSS.supports('color', raw)) return '';
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return '';
+    ctx.fillStyle = raw;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    if (a < 250) return '';
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b >= 145 ? 'light' : 'dark';
+  }
+
+  function applyResolvedTheme() {
+    const root = document.documentElement;
+    if (queryTheme === 'dark' || queryTheme === 'light') {
+      root.dataset.theme = queryTheme;
+      return;
+    }
+    if (postMessageTheme === 'dark' || postMessageTheme === 'light') {
+      root.dataset.theme = postMessageTheme;
+      return;
+    }
+    const hostAttr = root.dataset.hostTheme;
+    if (hostAttr === 'dark' || hostAttr === 'light') {
+      root.dataset.theme = hostAttr;
+      return;
+    }
+    const injectedBg = getComputedStyle(root).getPropertyValue('--background').trim()
+      || getComputedStyle(root).getPropertyValue('--color-background-primary').trim();
+    const cssScheme = schemeFromCssColor(injectedBg);
+    if (cssScheme) {
+      root.dataset.theme = cssScheme;
+      return;
+    }
+    if (hostConfiguredMode === 'dark' || hostConfiguredMode === 'light') {
+      root.dataset.theme = hostConfiguredMode;
+      return;
+    }
+    root.dataset.theme = darkMedia.matches ? 'dark' : 'light';
+  }
+
+  async function syncHostTheme() {
+    if (queryTheme === 'dark' || queryTheme === 'light') return;
+    const res = await api('/api/theme', { method: 'GET' });
+    if (res.ok && (res.mode === 'dark' || res.mode === 'light' || res.mode === 'system')) {
+      hostConfiguredMode = res.mode;
+      applyResolvedTheme();
+    }
+  }
+
+  darkMedia.addEventListener('change', () => applyResolvedTheme());
+  window.addEventListener('outlook:host-theme', (ev) => {
+    if (ev.detail === 'dark' || ev.detail === 'light') {
+      postMessageTheme = ev.detail;
+      applyResolvedTheme();
+    }
+  });
+  new MutationObserver(() => applyResolvedTheme()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['style', 'class', 'data-host-theme'],
+  });
+  window.addEventListener('focus', () => void syncHostTheme());
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void syncHostTheme();
+  });
+  setInterval(() => {
+    if (!document.hidden) void syncHostTheme();
+  }, 5000);
+  applyResolvedTheme();
 
   const brandLogo = document.getElementById('brand-logo');
   if (brandLogo && gatewayToken) {
@@ -254,6 +331,10 @@
 
   function renderState(data, hydrateForm = true) {
     currentState = data;
+    if (data.host_theme === 'dark' || data.host_theme === 'light' || data.host_theme === 'system') {
+      hostConfiguredMode = data.host_theme;
+      applyResolvedTheme();
+    }
     const st = data.status || {};
 
     missingBanner.hidden = Boolean(st.configured);
